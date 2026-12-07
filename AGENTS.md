@@ -9,9 +9,9 @@
 
 ## Architecture and design
 - Static HTML/CSS/JS, no framework, no CDN, no build step, no tracking or external dependencies. Separate presentation, markup and behavior. Semantic landmarks, native dialogs, keyboard navigation, visible focus, reduced motion support and responsive layouts.
-- Redesign: warm ivory, ink-black and champagne; high-contrast editorial serif headings, sculptural photographic layers, oversized dates, alternating photo-led sections. Preserve original photography and contain fitting. CSS variables remain the single source of design tokens.
-- Motion: animated opening seal and curtain transition, staggered hero typography and image entrance, one-time scroll reveals, slow decorative ribbon and photo-viewer transitions. Respect reduced motion; never hide content permanently if animation is unavailable. No audio or additional dependencies.
-- The user explicitly authorized the separate GitHub repository and subsequent design revisions. Preserve all confirmed content. Deployment remains separate; invitation contains personal photos and contact details. Noindex is a request to crawlers, not access control.
+- Edition 3: wine burgundy, warm ivory, blush and champagne; photo-first hero, full-height split on desktop, compact stacked mobile layout. Animated envelope, wax seal, rising invitation card, staggered photo and typography reveal, scroll-linked photo drift and gallery transitions. Keep original photo colours and full composition. Use CSS custom properties for design tokens.
+- Bump both CSS and JavaScript query versions together when releasing updates to prevent mixed cached assets.
+- The user authorized the separate GitHub repository and design revisions. Noindex is a request to crawlers, not access control.
 
 ## Validation
 - Run `node --check script.js`; open locally or via `python -m http.server 8000` and inspect at 360px, 390px, tablet and desktop widths. Verify modal, navigation, countdown, all assets, gallery, call destinations and reduced motion. Check no horizontal overflow or console errors.

@@ -5,15 +5,24 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const opening = $('#opening');
 const enter = $('#enter');
 if (typeof opening.showModal === 'function') {
-  document.documentElement.classList.add('has-opening');
   opening.showModal();
+  opening.focus({preventScroll:true});
   let openingTimer;
-  function finishOpening(){clearTimeout(openingTimer);if(opening.open)opening.close();}
-  enter.addEventListener('click', () => {if(enter.disabled)return;enter.disabled=true;opening.classList.add('departing');if(reducedMotion)finishOpening();else openingTimer=setTimeout(finishOpening,760);});
-  opening.addEventListener('close', () => {clearTimeout(openingTimer);document.documentElement.classList.remove('has-opening');document.documentElement.classList.add('invitation-entered');$('#names').focus({preventScroll:true});});
+  enter.addEventListener('click', () => {
+    if(enter.disabled)return;
+    enter.disabled=true;
+    opening.classList.add('unsealing');
+    if(reducedMotion)opening.close();
+    else openingTimer=setTimeout(()=>{if(opening.open)opening.close();},1700);
+  });
+  opening.addEventListener('close', () => {
+    clearTimeout(openingTimer);
+    document.documentElement.classList.add('invitation-entered');
+    $('#names').focus({preventScroll:true});
+  });
   $('#names').tabIndex = -1;
 }
-if(!document.documentElement.classList.contains('has-opening'))document.documentElement.classList.add('invitation-entered');
+if(!opening.open)document.documentElement.classList.add('invitation-entered');
 const menu = $('.menu'), nav = $('#nav');
 function closeMenu(){menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation');nav.classList.remove('open');}
 menu.addEventListener('click', () => {
@@ -41,13 +50,22 @@ if(!reducedMotion && 'IntersectionObserver' in window){
 let pending=false;function progress(){if(pending)return;pending=true;requestAnimationFrame(()=>{const max=document.documentElement.scrollHeight-innerHeight;$('.progress div').style.width=`${max>0?Math.min(100,Math.max(0,scrollY/max*100)):0}%`;pending=false;});}
 addEventListener('scroll',progress,{passive:true});addEventListener('resize',progress);progress();
 const track=$('.gallery-track'), items=$$('.gallery-item'), lightbox=$('#lightbox');
-function scrollGallery(direction){const gap=parseFloat(getComputedStyle(track).columnGap)||0;const distance=items[0].getBoundingClientRect().width+gap;track.scrollBy({left:direction*distance,behavior:reducedMotion?'instant':'smooth'});}
+function scrollGallery(direction){const distance=items[0].getBoundingClientRect().width+(parseFloat(getComputedStyle(track).columnGap)||0);track.scrollBy({left:direction*distance,behavior:reducedMotion?'instant':'smooth'});}
 $('#gallery-prev').addEventListener('click',()=>scrollGallery(-1));$('#gallery-next').addEventListener('click',()=>scrollGallery(1));
 let selected=0, lastTrigger=null;
-function displayPhoto(index){selected=(index+items.length)%items.length;const image=$('img',items[selected]);const target=$('img',lightbox);target.src=image.currentSrc||image.src;target.alt=image.alt;if(!reducedMotion&&typeof target.animate==='function')target.animate([{opacity:.35,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}],{duration:320,easing:'ease-out'});$('figcaption',lightbox).textContent=`${selected+1} / ${items.length} · ${image.alt}`;}
+function displayPhoto(index){selected=(index+items.length)%items.length;const image=$('img',items[selected]);const target=$('img',lightbox);target.src=image.currentSrc||image.src;target.alt=image.alt;if(!reducedMotion&&target.animate)target.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:350,easing:'ease-out'});$('figcaption',lightbox).textContent=`${selected+1} / ${items.length} · ${image.alt}`;}
 items.forEach((item,index)=>item.addEventListener('click',()=>{if(typeof lightbox.showModal!=='function')return;lastTrigger=item;displayPhoto(index);lightbox.showModal();$('.lightbox-close').focus();}));
 $('.lightbox-close').addEventListener('click',()=>lightbox.close());$('.lightbox-prev').addEventListener('click',()=>displayPhoto(selected-1));$('.lightbox-next').addEventListener('click',()=>displayPhoto(selected+1));
 lightbox.addEventListener('close',()=>{if(lastTrigger)lastTrigger.focus({preventScroll:true});});
 lightbox.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();displayPhoto(selected-1);}else if(e.key==='ArrowRight'){e.preventDefault();displayPhoto(selected+1);}});
 let touchStart=null;lightbox.addEventListener('touchstart',e=>{touchStart=e.touches[0].clientX;},{passive:true});lightbox.addEventListener('touchend',e=>{if(touchStart===null)return;const delta=e.changedTouches[0].clientX-touchStart;if(Math.abs(delta)>65)displayPhoto(selected+(delta<0?1:-1));touchStart=null;},{passive:true});
 const share=$('#share');if(location.protocol==='https:'&&(navigator.share||navigator.clipboard)){share.hidden=false;share.addEventListener('click',async()=>{try{const url=new URL(location.href);url.hash='';if(navigator.share){await navigator.share({title:'Lesiba & Tsholofelo | Wedding invitation',text:'Join us on 24 & 25 April 2027 in Mashashane.',url:url.href});}else{await navigator.clipboard.writeText(url.href);$('#share-status').textContent='Invitation link copied.';}}catch(error){if(error.name!=='AbortError')$('#share-status').textContent='Unable to share. Please copy the address from your browser.';}});}
+
+// A restrained scroll-linked photo drift; no layout work inside scroll handlers.
+if(!reducedMotion){
+  const hero=$('.hero'), photo=$('.hero-frame');
+  let queued=false;
+  const drift=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{const rect=hero.getBoundingClientRect();const shift=Math.max(0,Math.min(48,-rect.top*.12));photo.style.setProperty('--drift',shift+'px');queued=false;});};
+  addEventListener('scroll',drift,{passive:true});
+  drift();
+}
