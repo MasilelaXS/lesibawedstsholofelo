@@ -69,3 +69,30 @@ if(!reducedMotion){
   addEventListener('scroll',drift,{passive:true});
   drift();
 }
+
+// Fixed, evenly distributed champagne glints, including native dialog top layers.
+function initWeddingSparkles(){
+  const layers=$$('.sparkle-layer');
+  const small=matchMedia('(max-width: 700px)').matches;
+  const columns=small?4:7, rows=5;
+  layers.forEach((layer,layerIndex)=>{
+    const fragment=document.createDocumentFragment();
+    for(let row=0;row<rows;row++){
+      for(let col=0;col<columns;col++){
+        const i=row*columns+col;
+        const star=document.createElement('span');
+        star.className='sparkle';
+        // Deterministic offsets keep the effect balanced and avoid dense clusters.
+        const jitter=(salt)=>((i*37+salt*17+layerIndex*13)%97)/97;
+        star.style.setProperty('--x',((col+.2+jitter(1)*.6)/columns*100).toFixed(2)+'%');
+        star.style.setProperty('--y',((row+.2+jitter(2)*.6)/rows*100).toFixed(2)+'%');
+        star.style.setProperty('--size',(7+jitter(3)*7).toFixed(1)+'px');
+        star.style.setProperty('--duration',(3.6+jitter(4)*3).toFixed(2)+'s');
+        star.style.setProperty('--delay',(-jitter(5)*6).toFixed(2)+'s');
+        fragment.appendChild(star);
+      }
+    }
+    layer.replaceChildren(fragment);
+  });
+}
+initWeddingSparkles();

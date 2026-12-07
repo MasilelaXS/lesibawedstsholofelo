@@ -13,3 +13,16 @@ body{background:var(--paper);color:var(--ink)}.header{max-width:none;background:
 /* The dialog receives initial focus, leaving the envelope visually clean. */
 .opening:focus{outline:none}.hero-visual{background:#fff}.hero-mark{color:#b98d922b}.hero-frame img{mix-blend-mode:normal}.hero-caption{color:#84505e}.image-border img,.event-photo img,.gallery-item img{mix-blend-mode:normal}.image-border,.event-photo,.gallery-item img{background:white}.envelope-button:focus:not(:focus-visible){outline:none}
 @media(max-width:600px){.hero h1{font-size:clamp(53px,15.3vw,78px)}.hero-copy{padding-top:23px;padding-bottom:21px}.hero-next{margin-top:12px}}
+
+/* Edition 4 — fine champagne glints on both white and burgundy.
+   Decorative layers never capture input or participate in page layout. */
+.sparkle-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:60;isolation:isolate}
+.sparkle-layer--dialog{position:absolute;z-index:6}
+.sparkle-layer .sparkle{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);pointer-events:none;opacity:.36;transform:translate(-50%,-50%) scale(.85);animation:wedding-twinkle var(--duration) var(--delay) ease-in-out infinite;will-change:opacity,transform;filter:drop-shadow(0 0 2px #9a703e65)}
+.sparkle-layer .sparkle::before,.sparkle-layer .sparkle::after{content:"";position:absolute;inset:0;pointer-events:none}
+.sparkle-layer .sparkle::before{background:#b68a4f;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.sparkle-layer .sparkle::after{background:#fff1ce;clip-path:polygon(50% 13%,55% 45%,87% 50%,55% 55%,50% 87%,45% 55%,13% 50%,45% 45%)}
+.sparkle-layer .sparkle:nth-child(3n)::before{background:#d2a365}
+@keyframes wedding-twinkle{0%,100%{opacity:.22;transform:translate(-50%,-50%) scale(.7)}40%{opacity:.43;transform:translate(-50%,-50%) scale(.9)}58%{opacity:.85;transform:translate(-50%,-50%) scale(1.13)}78%{opacity:.35;transform:translate(-50%,-50%) scale(.8)}}
+html:has(dialog[open]) body>.sparkle-layer .sparkle,dialog:not([open]) .sparkle{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.sparkle-layer .sparkle{animation:none!important;opacity:.35;transform:translate(-50%,-50%) scale(.85);will-change:auto}}
